@@ -1,0 +1,27 @@
+name: test-examples
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      # TODO: pin both actions to full commit SHAs before the first push.
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      - name: Run each example's tests in its own folder
+        run: |
+          for d in examples/*/; do
+            if ls "$d"test_*.py >/dev/null 2>&1; then
+              (cd "$d" && python -m pytest -q)
+            fi
+          done
